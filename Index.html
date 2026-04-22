@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday KHALED</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    overflow: hidden;
+    font-family: 'Share Tech Mono', monospace;
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  /* Matrix Canvas */
+  #matrixCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+  }
+
+  /* Particles */
+  #particleCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Main overlay */
+  #overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Countdown */
+  #countdown {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(120px, 25vw, 220px);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 3px #ff6b9d;
+    text-shadow:
+      0 0 30px #ff6b9d,
+      0 0 60px #ff6b9d,
+      0 0 100px #ff6b9d;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s ease;
+    position: absolute;
+    letter-spacing: 10px;
+  }
+
+  #countdown.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  #countdown.hide {
+    opacity: 0;
+    transform: scale(2);
+    transition: all 0.5s ease;
+  }
+
+  /* Heart container */
+  #heartContainer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #heartCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* Main content */
+  #mainContent {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 20;
+    position: relative;
+    padding: 20px;
+  }
+
+  .happy-text {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 6vw, 72px);
+    font-weight: 900;
+    color: #ff6b9d;
+    text-shadow:
+      0 0 20px #ff6b9d,
+      0 0 40px #ff6b9d,
+      0 0 80px #ff6b95;
+    letter-spacing: 8px;
+    opacity: 0;
+    transform: translateY(-40px);
+    animation: slideDown 1s forwards;
+    animation-delay: 0.2s;
+  }
+
+  .birthday-text {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 6vw, 72px);
+    font-weight: 900;
+    color: #ff6b9d;
+    text-shadow:
+      0 0 20px #ff6b9d,
+      0 0 40px #ff6b9d,
+      0 0 80px #ff6b9d;
+    letter-spacing: 8px;
+    opacity: 0;
+    transform: translateY(-40px);
+    animation: slideDown 1s forwards;
+    animation-delay: 0.5s;
+    margin-bottom: 20px;
+  }
+
+  .name-text {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(50px, 12vw, 140px);
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 2px #fff;
+    text-shadow:
+      0 0 20px #ffffff88,
+      0 0 60px #ff6b9d,
+      0 0 100px #ff6b9d;
+    letter-spacing: 15px;
+    opacity: 0;
+    animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-delay: 1s;
+    margin-bottom: 15px;
+  }
+
+  .date-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(24px, 5vw, 56px);
+    color: #ff6b9d;
+    text-shadow:
+      0 0 10px #ff6b9d,
+      0 0 30px #ff6b9d;
+    letter-spacing: 12px;
+    opacity: 0;
+    animation: fadeIn 1s forwards;
+    animation-delay: 1.5s;
+    margin-bottom: 30px;
+  }
+
+  .hearts-row {
+    font-size: clamp(20px, 4vw, 40px);
+    opacity: 0;
+    animation: fadeIn 1s forwards;
+    animation-delay: 2s;
+    filter: drop-shadow(0 0 10px #ff6b9d);
+  }
+
+  /* Glitch effect on name */
+  @keyframes glitch {
+    0%, 90%, 100% { transform: none; }
+    91% { transform: translateX(-4px); color: #ff006e; }
+    92% { transform: translateX(4px); color: #00ffff; }
+    93% { transform: none; }
+    94% { transform: translateX(-2px) skewX(-5deg); }
+    95% { transform: none; }
+  }
+
+  .name-text {
+    animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, glitch 4s infinite;
+    animation-delay: 1s, 3s;
+  }
+
+  @keyframes slideDown {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0) rotate(-10deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* Floating emoji */
+  .emoji-float {
+    position: fixed;
+    font-size: 30px;
+    animation: floatUp 3s ease-in forwards;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+  }
+
+  /* Scanlines overlay */
+  .scanlines {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 5;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* Vignette */
+  .vignette {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 4;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+  }
+
+  /* Pulse ring */
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+
+  .pulse {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border: 2px solid #ff6b9d;
+    border-radius: 50%;
+    animation: pulse-ring 2s infinite;
+    opacity: 0;
+  }
+
+  .pulse:nth-child(2) { animation-delay: 0.5s; }
+  .pulse:nth-child(3) { animation-delay: 1s; }
+
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<canvas id="particleCanvas"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<div id="overlay">
+  <!-- Countdown numbers -->
+  <div id="countdown"></div>
+
+  <!-- Heart canvas (KHALED letters form heart) -->
+  <canvas id="heartCanvas" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%;"></canvas>
+
+  <!-- Main content after countdown -->
+  <div id="mainContent">
+    <div class="pulse"></div>
+    <div class="pulse"></div>
+    <div class="pulse"></div>
+    <div class="happy-text">✦ HAPPY ✦</div>
+    <div class="birthday-text">BIRTHDAY</div>
+    <div class="name-text">KHALED</div>
+    <div class="date-text">22 . 04</div>
+    <div class="hearts-row">💗 &nbsp; 💗 &nbsp; 💗 &nbsp; 💗 &nbsp; 💗</div>
+  </div>
+</div>
+
+<script>
+// =================== MATRIX RAIN ===================
+const matCanvas = document.getElementById('matrixCanvas');
+const matCtx = matCanvas.getContext('2d');
+
+function resizeMatrix() {
+  matCanvas.width = window.innerWidth;
+  matCanvas.height = window.innerHeight;
+}
+resizeMatrix();
+window.addEventListener('resize', resizeMatrix);
+
+const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*KHALED♥';
+const fontSize = 14;
+let columns = Math.floor(matCanvas.width / fontSize);
+const drops = Array(columns).fill(1);
+
+function drawMatrix() {
+  matCtx.fillStyle = 'rgba(0,0,0,0.05)';
+  matCtx.fillRect(0, 0, matCanvas.width, matCanvas.height);
+  columns = Math.floor(matCanvas.width / fontSize);
+  while (drops.length < columns) drops.push(Math.random() * matCanvas.height / fontSize);
+
+  for (let i = 0; i < columns; i++) {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    const r = Math.floor(Math.random() * 50 + 180);
+    const g = Math.floor(Math.random() * 50 + 60);
+    const b = Math.floor(Math.random() * 50 + 130);
+    matCtx.fillStyle = `rgb(${r},${g},${b})`;
+    matCtx.font = `${fontSize}px 'Share Tech Mono', monospace`;
+    matCtx.fillText(char, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > matCanvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+
+setInterval(drawMatrix, 35);
+
+// =================== PARTICLES ===================
+const pCanvas = document.getElementById('particleCanvas');
+const pCtx = pCanvas.getContext('2d');
+pCanvas.width = window.innerWidth;
+pCanvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+});
+
+const particles = [];
+function createParticle() {
+  const emojis = ['💖','✨','🎂','🎉','💕','⭐','🌟','💫'];
+  particles.push({
+    x: Math.random() * pCanvas.width,
+    y: pCanvas.height + 20,
+    emoji: emojis[Math.floor(Math.random() * emojis.length)],
+    speed: Math.random() * 2 + 1,
+    wobble: Math.random() * 3,
+    wobbleSpeed: Math.random() * 0.05 + 0.02,
+    wobbleAngle: Math.random() * Math.PI * 2,
+    size: Math.random() * 15 + 15,
+    opacity: 1
+  });
+}
+
+function animateParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.y -= p.speed;
+    p.wobbleAngle += p.wobbleSpeed;
+    p.x += Math.sin(p.wobbleAngle) * p.wobble;
+    p.opacity -= 0.004;
+    if (p.opacity <= 0 || p.y < -30) { particles.splice(i, 1); continue; }
+    pCtx.globalAlpha = p.opacity;
+    pCtx.font = `${p.size}px serif`;
+    pCtx.fillText(p.emoji, p.x, p.y);
+  }
+  pCtx.globalAlpha = 1;
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// =================== HEART FROM "KHALED" ===================
+function drawHeartWithText(canvas, progress) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const word = 'KHALED';
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 - 20;
+  const scale = Math.min(canvas.width, canvas.height) * 0.25;
+
+  // Heart parametric: x = 16sin³(t), y = 13cos(t) - 5cos(2t) - 2cos(3t) - cos(4t)
+  const totalPoints = 200;
+  const visiblePoints = Math.floor(totalPoints * progress);
+
+  ctx.font = `bold ${Math.max(12, scale * 0.12)}px 'Orbitron', monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < visiblePoints; i++) {
+    const t = (i / totalPoints) * Math.PI * 2;
+    const hx = cx + scale * 0.065 * 16 * Math.pow(Math.sin(t), 3);
+    const hy = cy - scale * 0.065 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+    const letter = word[i % word.length];
+    const hue = (i / totalPoints) * 60 + 320;
+    const glow = `hsl(${hue}, 100%, 70%)`;
+
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 15;
+    ctx.fillStyle = glow;
+    ctx.fillText(letter, hx, hy);
+  }
+  ctx.shadowBlur = 0;
+}
+
+// =================== COUNTDOWN SEQUENCE ===================
+const countdownEl = document.getElementById('countdown');
+const mainContent = document.getElementById('mainContent');
+const heartCanvas = document.getElementById('heartCanvas');
+
+let phase = 'countdown'; // countdown -> heart -> main
+let countNum = 3;
+let heartProgress = 0;
+let heartAnimId;
+
+function showCountdown(num) {
+  countdownEl.textContent = num;
+  countdownEl.style.opacity = '0';
+  countdownEl.style.transform = 'scale(0.3)';
+
+  // Flash effect
+  setTimeout(() => {
+    countdownEl.style.transition = 'all 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+    countdownEl.style.opacity = '1';
+    countdownEl.style.transform = 'scale(1)';
+  }, 50);
+
+  setTimeout(() => {
+    countdownEl.style.transition = 'all 0.4s ease';
+    countdownEl.style.opacity = '0';
+    countdownEl.style.transform = 'scale(2)';
+  }, 800);
+}
+
+function startHeartAnimation() {
+  heartCanvas.style.display = 'block';
+  heartCanvas.width = window.innerWidth;
+  heartCanvas.height = window.innerHeight;
+  heartProgress = 0;
+
+  function animHeart() {
+    heartProgress += 0.012;
+    drawHeartWithText(heartCanvas, Math.min(heartProgress, 1));
+    if (heartProgress < 1) {
+      heartAnimId = requestAnimationFrame(animHeart);
+    } else {
+      // Hold heart for 1.5s then show main content
+      setTimeout(() => {
+        heartCanvas.style.transition = 'opacity 0.8s';
+        heartCanvas.style.opacity = '0';
+        showMainContent();
+      }, 1500);
+    }
+  }
+  heartAnimId = requestAnimationFrame(animHeart);
+}
+
+function showMainContent() {
+  mainContent.style.display = 'flex';
+  // Start spewing particles
+  const particleInterval = setInterval(createParticle, 200);
+  setTimeout(() => clearInterval(particleInterval), 6000);
+
+  // Floating emojis burst
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => spawnFloatEmoji(), i * 150);
+  }
+  // Recurring
+  setInterval(() => { if (Math.random() > 0.4) createParticle(); }, 400);
+  setInterval(spawnFloatEmoji, 1200);
+}
+
+function spawnFloatEmoji() {
+  const emojis = ['🎂','🎉','💖','✨','🌟','💕','🎈','🥳','💝'];
+  const el = document.createElement('div');
+  el.className = 'emoji-float';
+  el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.bottom = '0';
+  el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// Start sequence
+setTimeout(() => {
+  showCountdown(3);
+  setTimeout(() => {
+    showCountdown(2);
+    setTimeout(() => {
+      showCountdown(1);
+      setTimeout(() => {
+        countdownEl.style.opacity = '0';
+        startHeartAnimation();
+      }, 1200);
+    }, 1200);
+  }, 1200);
+}, 800);
+
+// Resize heart canvas
+window.addEventListener('resize', () => {
+  heartCanvas.width = window.innerWidth;
+  heartCanvas.height = window.innerHeight;
+});
+</script>
+</body>
+  </html>
